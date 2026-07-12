@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #0a0e17;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(124, 156, 255, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 100%, rgba(52, 211, 153, 0.05), transparent 40%);
+  color: #e8ecf5;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Scrollbar ให้เข้ากับธีมมืด */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #232c42;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2d3854;
+}
+
+/* Reduced motion: ปิด animation ทั้งหมดถ้าผู้ใช้ตั้งค่าไว้ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
