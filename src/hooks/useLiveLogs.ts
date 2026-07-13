@@ -5,8 +5,16 @@ import {
   fetchRecentLogs,
   fetchStats,
   fetchFilteredLogs,
+  fetchGeoData,
+  fetchCountryStats,
 } from "../lib/api";
-import { AttackTimeline, LogEntry, LogStats } from "../types/log";
+import {
+  AttackTimeline,
+  LogEntry,
+  LogStats,
+  GeoAttack,
+  CountryStat,
+} from "../types/log";
 
 const MAX_LOGS_IN_MEMORY = 100; // จำกัดจำนวนแถวใน state กันหน้าเว็บหน่วง
 
@@ -38,6 +46,9 @@ export function useLiveLogs() {
   const [stats, setStats] = useState<LogStats | null>(null);
   const [timeline, setTimeline] = useState<AttackTimeline[]>([]);
 
+  const [geoData, setGeoData] = useState<GeoAttack[]>([]);
+  const [countryStats, setCountryStats] = useState<CountryStat[]>([]);
+
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,14 +71,24 @@ export function useLiveLogs() {
   useEffect(() => {
     (async () => {
       try {
-        const [recentLogs, initialStats, initialTimeline] = await Promise.all([
+        const [
+          recentLogs,
+          initialStats,
+          initialTimeline,
+          initialGeoData,
+          initialCountryStats,
+        ] = await Promise.all([
           fetchRecentLogs(MAX_LOGS_IN_MEMORY),
           fetchStats(),
           fetchAttackTimeline(),
+          fetchGeoData(),
+          fetchCountryStats(),
         ]);
         setLogs(recentLogs);
         setStats(initialStats);
         setTimeline(initialTimeline);
+        setGeoData(initialGeoData);
+        setCountryStats(initialCountryStats);
       } catch (err: any) {
         setError(
           err?.message ||
@@ -99,8 +120,14 @@ export function useLiveLogs() {
 
     const handleTimelineUpdated = async () => {
       try {
-        const latestTimeline = await fetchAttackTimeline();
+        const [latestTimeline, latestGeoData, latestCountryStats] = await Promise.all([
+          fetchAttackTimeline(),
+          fetchGeoData(),
+          fetchCountryStats(),
+        ]);
         setTimeline(latestTimeline);
+        setGeoData(latestGeoData);
+        setCountryStats(latestCountryStats);
       } catch (err) {
         console.error("Failed to refresh timeline", err);
       }
@@ -133,6 +160,8 @@ export function useLiveLogs() {
     logs,
     stats,
     timeline,
+    geoData,
+    countryStats,
     connected,
     loading,
     error,

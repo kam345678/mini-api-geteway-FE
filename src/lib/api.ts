@@ -1,4 +1,10 @@
-import { LogEntry, LogStats,AttackTimeline,} from '../types/log';
+import {
+  LogEntry,
+  LogStats,
+  AttackTimeline,
+  GeoAttack,
+  CountryStat,
+} from '../types/log';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
@@ -35,5 +41,17 @@ export async function fetchFilteredLogs(filters: {
 export async function fetchAttackTimeline(): Promise<AttackTimeline[]> {
   const res = await fetch(`${API_URL}/logs/timeline`);
   if (!res.ok) throw new Error(`Failed to fetch attack timeline: ${res.status}`);
+  return res.json();
+}
+
+export async function fetchGeoData(): Promise<GeoAttack[]> {
+  const res = await fetch(`${API_URL}/logs/geo`);
+  if (!res.ok) throw new Error(`Failed to fetch geo data: ${res.status}`);
+  return res.json();
+}
+
+export async function fetchCountryStats(): Promise<CountryStat[]> {
+  const res = await fetch(`${API_URL}/logs/geo/countries`);
+  if (!res.ok) throw new Error(`Failed to fetch country stats: ${res.status}`);
   return res.json();
 }

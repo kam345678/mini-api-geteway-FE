@@ -10,8 +10,20 @@ import AttackTimeline from './components/AttackTimeline';
 import FilterBar from './components/FilterBar';
 import AttackTypeChart from './components/AttackTypeChart';
 import StatusChart from './components/StatusChart';
+import TopAttackCountries from './components/TopAttackCountries';
+import AttackWorldMap from './components/AttackWorldMap';
 export default function App() {
-  const { logs, stats, timeline, connected, loading, error, fetchFilteredLogs } = useLiveLogs();
+  const {
+    logs,
+    stats,
+    timeline,
+    geoData,
+    countryStats,
+    connected,
+    loading,
+    error,
+    fetchFilteredLogs,
+  } = useLiveLogs();
 
   if (loading) {
     return (
@@ -47,9 +59,12 @@ export default function App() {
           <AttackTypeChart stats={stats} />
           <StatusDonut stats={stats} />
         </div>
-
+        <div className="lg:col-span-3">
+          <AttackWorldMap data={geoData} />
+        </div>
       <AttackTimeline data={timeline} realtimeLogs={logs} />
         <div className="lg:col-span-3">
+        <TopAttackCountries data={countryStats} />
         <FilterBar onFilterChange={fetchFilteredLogs} />
           <LogTable logs={logs} />
         </div>

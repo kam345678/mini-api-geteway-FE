@@ -65,3 +65,23 @@ export interface AttackTypeCount {
   count: number;
 
 }
+
+export interface GeoAttack {
+  ip: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  isp: string;
+  asn: number;
+  attackTypes: string[];
+  totalAttacks: number;
+  lastAttack: string;
+}
+
+export interface CountryStat {
+  country: string;
+  countryCode: string;
+  totalAttacks: number;
+}
