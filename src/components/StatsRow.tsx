@@ -1,8 +1,10 @@
-import { Activity, CheckCircle2, Ban, Tags, ShieldAlert, ListChecks } from 'lucide-react';
+import { Activity, CheckCircle2, Ban, ShieldAlert, Globe2 } from 'lucide-react';
 import { LogStats } from '../types/log';
+import StatusChart from './StatusChart';
 
 interface Props {
   stats: LogStats | null;
+  countriesCount: number;
 }
 
 function StatCard({
@@ -10,35 +12,39 @@ function StatCard({
   label,
   value,
   accentClass,
+  extra,
 }: {
   icon: typeof Activity;
   label: string;
   value: number | string;
   accentClass: string;
+  extra?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-xl border border-border bg-surface px-5 py-4">
-      <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${accentClass}`}>
-        <Icon size={20} />
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${accentClass}`}>
+        <Icon size={18} />
       </div>
-      <div>
-        <p className="font-mono text-2xl font-semibold text-ink">{value}</p>
-        <p className="text-xs text-muted">{label}</p>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-1.5">
+          <p className="font-mono text-xl font-semibold leading-none text-ink">{value}</p>
+        </div>
+        <p className="truncate text-[11px] text-muted">{label}</p>
+        {extra}
       </div>
     </div>
   );
 }
 
-export default function StatsRow({ stats }: Props) {
+export default function StatsRow({ stats, countriesCount }: Props) {
   const total = stats?.total ?? 0;
   const allowed = stats?.allowedTotal ?? 0;
   const blocked = stats?.blockedTotal ?? 0;
-  const tagCount = stats?.byTag.length ?? 0;
-  const attackTypeCount = stats?.byAttackType.length ?? 0;
-  const statusCount = stats?.byStatus.length ?? 0;
+  const attackTypeCount = stats?.byAttackType?.length ?? 0;
+  const blockedPct = total > 0 ? Math.round((blocked / total) * 100) : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-4 px-6 py-5 md:grid-cols-6">
+    <div className="grid shrink-0 grid-cols-2 gap-3 px-5 py-3 sm:grid-cols-3 lg:grid-cols-5">
       <StatCard
         icon={Activity}
         label="Requests ทั้งหมด"
@@ -53,27 +59,22 @@ export default function StatsRow({ stats }: Props) {
       />
       <StatCard
         icon={Ban}
-        label="ถูกสกัด (Blocked)"
+        label={`ถูกสกัด (Blocked) · ${blockedPct}%`}
         value={blocked}
         accentClass="bg-block/15 text-block"
-      />
-      <StatCard
-        icon={Tags}
-        label="ประเภท Tag ที่พบ"
-        value={tagCount}
-        accentClass="bg-tag-auth/15 text-tag-auth"
+        extra={<StatusChart stats={stats} variant="mini" />}
       />
       <StatCard
         icon={ShieldAlert}
         label="ประเภท Attack ที่พบ"
         value={attackTypeCount}
-        accentClass="bg-tag-sql/15 text-tag-sql"
+        accentClass="bg-tag-payment/15 text-tag-payment"
       />
       <StatCard
-        icon={ListChecks}
-        label="สถานะ Log"
-        value={statusCount}
-        accentClass="bg-tag-general/15 text-tag-general"
+        icon={Globe2}
+        label="ประเทศที่พบการโจมตี"
+        value={countriesCount}
+        accentClass="bg-tag-user/15 text-tag-user"
       />
     </div>
   );

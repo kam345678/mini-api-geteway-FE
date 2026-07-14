@@ -1,5 +1,4 @@
-
-
+import { Globe2 } from 'lucide-react';
 import { CountryStat } from '../types/log';
 
 interface Props {
@@ -8,30 +7,27 @@ interface Props {
 
 export default function TopAttackCountries({ data }: Props) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="mb-4 text-lg font-semibold text-slate-800">
-        🌍 Top Attack Countries
+    <div className="flex h-full flex-col rounded-xl border border-border bg-surface p-3">
+      <h2 className="mb-2 flex shrink-0 items-center gap-1.5 font-display text-xs font-semibold text-ink">
+        <Globe2 size={13} /> Top Attack Countries
       </h2>
 
       {data.length === 0 ? (
-        <p className="text-sm text-slate-500">No attack data.</p>
+        <p className="flex flex-1 items-center justify-center font-mono text-[11px] text-muted">
+          ยังไม่มีข้อมูล
+        </p>
       ) : (
-        <div className="space-y-3">
+        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
           {data.map((country, index) => (
             <div
               key={`${country.country}-${index}`}
-              className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2"
+              className="flex items-center justify-between rounded-lg border border-border/60 bg-surface-2/50 px-2.5 py-1.5"
             >
-              <div>
-                <div className="font-medium text-slate-800">
-                  {country.country}
-                </div>
-                <div className="text-xs text-slate-500">
-                  {country.countryCode}
-                </div>
+              <div className="min-w-0">
+                <div className="truncate font-mono text-[11px] text-ink">{country.country}</div>
+                <div className="font-mono text-[9px] text-muted">{country.countryCode}</div>
               </div>
-
-              <div className="rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-700">
+              <div className="shrink-0 rounded-full bg-block/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-block">
                 {country.totalAttacks}
               </div>
             </div>

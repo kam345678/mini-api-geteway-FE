@@ -48,3 +48,53 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* -----------------------------------------------------------------------
+   Leaflet dark-theme override
+   Leaflet ปล่อย popup/attribution เป็นสีขาวมาตามค่า default ต้อง override
+   ให้กลืนกับธีมมืดของ dashboard ทั้งหน้า
+------------------------------------------------------------------------ */
+.leaflet-container {
+  background: #0a0e17 !important;
+  font-family: 'Inter', sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #121826;
+  color: #e8ecf5;
+  border: 1px solid #232c42;
+  border-radius: 10px;
+}
+
+.leaflet-popup-tip {
+  background: #121826;
+  border: 1px solid #232c42;
+}
+
+.leaflet-popup-content {
+  margin: 10px 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+}
+
+.leaflet-popup-close-button {
+  color: #8a93ac !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(10, 14, 23, 0.7) !important;
+  color: #8a93ac !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: #8a93ac !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #121826 !important;
+  color: #e8ecf5 !important;
+  border-color: #232c42 !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #182034 !important;
+}

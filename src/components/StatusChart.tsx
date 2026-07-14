@@ -1,67 +1,54 @@
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { LogStats } from '../types/log';
 
 interface Props {
   stats: LogStats | null;
+  variant?: 'mini' | 'full';
 }
 
-function ChartTooltip({ active, payload }: any) {
-  if (!active || !payload?.length) return null;
+/**
+ * StatusChart
+ * -----------------------------------------------------------------------
+ * เดิมเป็น Pie chart แยกพาเนล ตอนนี้ปรับเป็น "แถบสัดส่วน" (ratio bar) แบบเบา ๆ
+ * ไม่ใช้ recharts เพื่อให้ฝังในการ์ด KPI ได้พอดีโดยไม่หนักเกินไป
+ * variant="mini"  -> แถบบางเส้นเดียว ใช้ฝังใต้ตัวเลขใน StatsRow
+ * variant="full"  -> เวอร์ชันมีคำอธิบาย legend ใช้แปะเดี่ยว ๆ ได้ถ้าต้องการ
+ */
+export default function StatusChart({ stats, variant = 'full' }: Props) {
+  const allowed = stats?.allowedTotal ?? 0;
+  const blocked = stats?.blockedTotal ?? 0;
+  const total = allowed + blocked;
+  const allowedPct = total > 0 ? (allowed / total) * 100 : 0;
+  const blockedPct = total > 0 ? 100 - allowedPct : 0;
 
-  const item = payload[0];
+  if (variant === 'mini') {
+    return (
+      <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+        <div className="h-full bg-allow" style={{ width: `${allowedPct}%` }} />
+        <div className="h-full bg-block" style={{ width: `${blockedPct}%` }} />
+      </div>
+    );
+  }
 
   return (
-    <div className="rounded-lg border border-border bg-surface-2 px-3 py-2 font-mono text-xs shadow-lg">
-      <p className="text-ink">{item.payload.name}</p>
-      <p className="text-muted">{item.value} requests</p>
-    </div>
-  );
-}
-
-export default function StatusChart({ stats }: Props) {
-  const data =
-    stats?.byStatus?.map((item) => ({
-      name: item.isBlocked ? 'Blocked' : 'Allowed',
-      value: item.count,
-    })) ?? [];
-
-  return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <h3 className="mb-4 font-display text-sm font-semibold text-ink">
-        Request Status
-      </h3>
-
-      {data.length === 0 ? (
-        <p className="py-10 text-center font-mono text-xs text-muted">
-          ยังไม่มีข้อมูล
-        </p>
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <h3 className="mb-3 font-display text-sm font-semibold text-ink">Request Status</h3>
+      {total === 0 ? (
+        <p className="py-6 text-center font-mono text-xs text-muted">ยังไม่มีข้อมูล</p>
       ) : (
-        <ResponsiveContainer width="100%" height={220}>
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              outerRadius={80}
-              label
-            >
-              {data.map((item) => (
-                <Cell
-                  key={item.name}
-                  fill={
-                    item.name === 'Blocked'
-                      ? '#ef4444'
-                      : '#22c55e'
-                  }
-                />
-              ))}
-            </Pie>
-
-            <Tooltip content={<ChartTooltip />} />
-          </PieChart>
-        </ResponsiveContainer>
+        <>
+          <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-2">
+            <div className="h-full bg-allow" style={{ width: `${allowedPct}%` }} />
+            <div className="h-full bg-block" style={{ width: `${blockedPct}%` }} />
+          </div>
+          <div className="mt-3 flex justify-between font-mono text-xs">
+            <span className="flex items-center gap-1.5 text-muted">
+              <span className="h-2 w-2 rounded-full bg-allow" /> Allowed ({allowed})
+            </span>
+            <span className="flex items-center gap-1.5 text-muted">
+              <span className="h-2 w-2 rounded-full bg-block" /> Blocked ({blocked})
+            </span>
+          </div>
+        </>
       )}
     </div>
   );

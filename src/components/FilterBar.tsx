@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState } from 'react';
+import { Filter, RotateCcw } from 'lucide-react';
 
 interface FilterValues {
   severity?: string;
@@ -10,37 +11,34 @@ interface Props {
   onFilterChange: (filters: FilterValues) => void;
 }
 
+const selectClass =
+  'rounded-md border border-border bg-surface-2 px-2 py-1.5 font-mono text-[11px] text-ink focus:border-tag-auth focus:outline-none';
+
 export default function FilterBar({ onFilterChange }: Props) {
-  const [severity, setSeverity] = useState("");
-  const [attackType, setAttackType] = useState("");
-  const [blocked, setBlocked] = useState("");
+  const [severity, setSeverity] = useState('');
+  const [attackType, setAttackType] = useState('');
+  const [blocked, setBlocked] = useState('');
 
   const applyFilters = () => {
     onFilterChange({
       severity: severity || undefined,
       attackType: attackType || undefined,
-      isBlocked:
-        blocked === ""
-          ? undefined
-          : blocked === "true",
+      isBlocked: blocked === '' ? undefined : blocked === 'true',
     });
   };
 
   const resetFilters = () => {
-    setSeverity("");
-    setAttackType("");
-    setBlocked("");
-
+    setSeverity('');
+    setAttackType('');
+    setBlocked('');
     onFilterChange({});
   };
 
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4 shadow-sm">
-      <select
-        value={severity}
-        onChange={(e) => setSeverity(e.target.value)}
-        className="rounded-md border px-3 py-2"
-      >
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
+      <Filter size={13} className="shrink-0 text-muted" />
+
+      <select value={severity} onChange={(e) => setSeverity(e.target.value)} className={selectClass}>
         <option value="">All Severity</option>
         <option value="LOW">LOW</option>
         <option value="MEDIUM">MEDIUM</option>
@@ -53,14 +51,10 @@ export default function FilterBar({ onFilterChange }: Props) {
         placeholder="Attack Type"
         value={attackType}
         onChange={(e) => setAttackType(e.target.value)}
-        className="rounded-md border px-3 py-2"
+        className={`${selectClass} w-28`}
       />
 
-      <select
-        value={blocked}
-        onChange={(e) => setBlocked(e.target.value)}
-        className="rounded-md border px-3 py-2"
-      >
+      <select value={blocked} onChange={(e) => setBlocked(e.target.value)} className={selectClass}>
         <option value="">All Requests</option>
         <option value="true">Blocked</option>
         <option value="false">Allowed</option>
@@ -68,16 +62,17 @@ export default function FilterBar({ onFilterChange }: Props) {
 
       <button
         onClick={applyFilters}
-        className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+        className="rounded-md bg-tag-auth/20 px-2.5 py-1.5 font-mono text-[11px] text-tag-auth transition-colors hover:bg-tag-auth/30"
       >
         Apply
       </button>
 
       <button
         onClick={resetFilters}
-        className="rounded-md border px-4 py-2 hover:bg-gray-100"
+        title="Reset filters"
+        className="flex items-center gap-1 rounded-md border border-border px-2 py-1.5 font-mono text-[11px] text-muted transition-colors hover:text-ink"
       >
-        Reset
+        <RotateCcw size={11} />
       </button>
     </div>
   );

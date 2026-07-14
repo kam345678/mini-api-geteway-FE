@@ -29,20 +29,22 @@ export default function StatusDonut({ stats }: Props) {
   ];
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <h3 className="mb-4 font-display text-sm font-semibold text-ink">Allowed vs Blocked</h3>
+    <div className="flex h-full flex-col rounded-xl border border-border bg-surface p-3">
+      <h3 className="mb-1 font-display text-xs font-semibold text-ink">Allowed / Blocked</h3>
       {total === 0 ? (
-        <p className="py-10 text-center font-mono text-xs text-muted">ยังไม่มีข้อมูล</p>
+        <p className="flex flex-1 items-center justify-center font-mono text-[11px] text-muted">
+          ยังไม่มีข้อมูล
+        </p>
       ) : (
-        <div className="relative">
-          <ResponsiveContainer width="100%" height={180}>
+        <div className="relative flex-1">
+          <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
                 data={data}
                 dataKey="value"
                 nameKey="name"
-                innerRadius={55}
-                outerRadius={80}
+                innerRadius="60%"
+                outerRadius="90%"
                 paddingAngle={3}
                 stroke="none"
               >
@@ -54,19 +56,19 @@ export default function StatusDonut({ stats }: Props) {
             </PieChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-mono text-xl font-semibold text-ink">
+            <span className="font-mono text-base font-semibold text-ink">
               {total > 0 ? Math.round((blocked / total) * 100) : 0}%
             </span>
-            <span className="text-[10px] text-muted">blocked</span>
+            <span className="text-[9px] text-muted">blocked</span>
           </div>
         </div>
       )}
-      <div className="mt-3 flex justify-center gap-5 font-mono text-xs">
-        <span className="flex items-center gap-1.5 text-muted">
-          <span className="h-2 w-2 rounded-full bg-allow" /> Allowed ({allowed})
+      <div className="mt-1 flex justify-center gap-3 font-mono text-[10px] text-muted">
+        <span className="flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-allow" /> {allowed}
         </span>
-        <span className="flex items-center gap-1.5 text-muted">
-          <span className="h-2 w-2 rounded-full bg-block" /> Blocked ({blocked})
+        <span className="flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-block" /> {blocked}
         </span>
       </div>
     </div>

@@ -6,113 +6,69 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-} from "recharts";
-import { useMemo } from "react";
-import { AttackTimeline as AttackTimelineItem, LogEntry } from "../types/log";
+} from 'recharts';
+import { useMemo } from 'react';
+import { AttackTimeline as AttackTimelineItem } from '../types/log';
 
 interface Props {
   data: AttackTimelineItem[];
-  realtimeLogs: LogEntry[];
 }
 
-export default function AttackTimeline({ data, realtimeLogs }: Props) {
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-border bg-surface-2 px-3 py-2 font-mono text-xs shadow-lg">
+      <p className="text-muted">{String(label).slice(11, 16)}</p>
+      <p className="text-block">{payload[0].value} blocked</p>
+    </div>
+  );
+}
+
+export default function AttackTimeline({ data }: Props) {
   const todayTimeline = useMemo(() => {
     const today = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Bangkok',
     }).format(new Date());
 
-    return data.filter((item) =>
-      item._id.startsWith(today)
-    );
+    return data.filter((item) => item._id.startsWith(today));
   }, [data]);
 
-  const realtimeAttacks = useMemo(() => {
-    return realtimeLogs
-      .filter((log) => log.isBlocked)
-      .slice(0, 20);
-  }, [realtimeLogs]);
-
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <div className="bg-white rounded-xl shadow-sm border p-4 lg:col-span-2">
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Attack Timeline
-          </h2>
-          <p className="text-sm text-gray-500">
-            Today's blocked attacks timeline (Thailand time)
+    <div className="flex h-full flex-col rounded-xl border border-border bg-surface p-4">
+      <div className="mb-2">
+        <h3 className="font-display text-xs font-semibold text-ink">Attack Timeline (วันนี้)</h3>
+        <p className="font-mono text-[10px] text-muted">Blocked attacks ตามเวลา (ไทย)</p>
+      </div>
+
+      <div className="flex-1">
+        {todayTimeline.length === 0 ? (
+          <p className="flex h-full items-center justify-center font-mono text-xs text-muted">
+            ยังไม่มีข้อมูลวันนี้
           </p>
-        </div>
-
-        <div className="h-72">
+        ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={todayTimeline}>
-              <CartesianGrid strokeDasharray="3 3" />
-
+            <LineChart data={todayTimeline} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#232C42" />
               <XAxis
                 dataKey="_id"
-                tick={{ fontSize: 12 }}
+                tick={{ fill: '#8A93AC', fontSize: 10 }}
                 tickFormatter={(value) => String(value).slice(11, 16)}
+                axisLine={false}
+                tickLine={false}
               />
-
-              <YAxis allowDecimals={false} />
-
-              <Tooltip
-                formatter={(value: number) => [value, "Blocked attacks"]}
-                labelFormatter={(label) => `Date/Time: ${String(label)}`}
-              />
-
+              <YAxis allowDecimals={false} tick={{ fill: '#8A93AC', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip content={<ChartTooltip />} />
               <Line
                 type="monotone"
                 dataKey="count"
-                stroke="#ef4444"
+                stroke="#F0654F"
                 strokeWidth={2}
-                dot={{ r: 3 }}
-                activeDot={{ r: 6 }}
+                dot={{ r: 2, fill: '#F0654F' }}
+                activeDot={{ r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-xl shadow-sm border p-4">
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            Today's Attack Events
-          </h2>
-          <p className="text-sm text-gray-500">
-            Realtime attack detection
-          </p>
-        </div>
-
-        <div className="space-y-2 max-h-72 overflow-y-auto">
-          {realtimeAttacks.length === 0 ? (
-            <p className="text-sm text-gray-500">
-              No realtime attacks detected
-            </p>
-          ) : (
-            realtimeAttacks.map((log) => (
-              <div
-                key={log._id}
-                className="rounded-lg border px-3 py-2"
-              >
-                <div className="flex justify-between">
-                  <span className="font-mono text-sm text-gray-700">
-                    {new Date(log.timestamp).toLocaleTimeString('th-TH', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      second: '2-digit',
-                      timeZone: 'Asia/Bangkok',
-                    })}
-                  </span>
-                  <span className="font-semibold text-red-500">
-                    {log.attackType || 'Unknown'}
-                  </span>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

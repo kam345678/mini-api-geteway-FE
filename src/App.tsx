@@ -8,10 +8,9 @@ import LogTable from './components/LogTable';
 import { useLiveLogs } from './hooks/useLiveLogs';
 import AttackTimeline from './components/AttackTimeline';
 import FilterBar from './components/FilterBar';
-import AttackTypeChart from './components/AttackTypeChart';
-import StatusChart from './components/StatusChart';
 import TopAttackCountries from './components/TopAttackCountries';
 import AttackWorldMap from './components/AttackWorldMap';
+
 export default function App() {
   const {
     logs,
@@ -48,25 +47,40 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-bg">
+    // Desktop (lg+): ล็อกความสูงเท่าจอ ไม่เลื่อนทั้งหน้า (h-screen + overflow-hidden)
+    // Mobile/Tablet: ปล่อยให้เลื่อนได้ตามปกติ เพราะเนื้อหาเยอะเกินจะยัดในจอเล็กโดยไม่เสียการอ่าน
+    <div className="flex min-h-screen flex-col bg-bg lg:h-screen lg:overflow-hidden">
       <Header connected={connected} />
-      <GateStrip events={logs} />
-      <StatsRow stats={stats} />
+      <StatsRow stats={stats} countriesCount={countryStats.length} />
 
-      <main className="grid grid-cols-1 gap-5 px-6 pb-8 lg:grid-cols-2 ">
-        <div className="lg:col-span-1 flex gap-5">
+      {/* Analytics strip: Timeline + Traffic Breakdown (tab) + Allowed/Blocked donut */}
+      <div className="grid shrink-0 grid-cols-1 gap-3 px-5 pb-3 sm:grid-cols-2 lg:h-[190px] lg:grid-cols-4 ">
+        <div className="h-[200px] sm:col-span-2 lg:col-span-2 lg:h-full">
+          <AttackTimeline data={timeline} />
+        </div>
+        <div className="h-[200px] lg:h-full">
           <TagBarChart stats={stats} />
-          <AttackTypeChart stats={stats} />
+        </div>
+        <div className="h-[200px] lg:h-full">
           <StatusDonut stats={stats} />
         </div>
-        <div className="lg:col-span-3">
-          <AttackWorldMap data={geoData} />
-        </div>
-      <AttackTimeline data={timeline} realtimeLogs={logs} />
-        <div className="lg:col-span-3">
-        <TopAttackCountries data={countryStats} />
-        <FilterBar onFilterChange={fetchFilteredLogs} />
+      </div>
+
+      {/* หลัก: Log Table (ซ้าย) คู่กับ World Attack Map (ขวา) */}
+      <main className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-5 lg:flex-row mt-10">
+        <div className="flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-xl border border-border bg-surface lg:min-h-0 lg:basis-[48%]">
+          <GateStrip events={logs} />
+          <FilterBar onFilterChange={fetchFilteredLogs} />
           <LogTable logs={logs} />
+        </div>
+
+        <div className="flex min-h-[420px] flex-col gap-3 lg:min-h-0 lg:basis-[52%]">
+          <div className="min-h-0 flex-[3]">
+            <AttackWorldMap data={geoData} />
+          </div>
+          <div className="min-h-[160px] flex-1">
+            <TopAttackCountries data={countryStats} />
+          </div>
         </div>
       </main>
     </div>
