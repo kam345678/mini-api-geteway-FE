@@ -14,6 +14,7 @@ export interface LogEntry {
   tag: Tag | string;
   statusCode: number;
   isBlocked: boolean;
+  isSimulated?: boolean;
   attackType: string[];
   matchedSnippets: string[];
   maskedBody?: Record<string, unknown>;

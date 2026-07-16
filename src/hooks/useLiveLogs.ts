@@ -120,11 +120,12 @@ export function useLiveLogs() {
 
     const handleTimelineUpdated = async () => {
       try {
-        const [latestTimeline, latestGeoData, latestCountryStats] = await Promise.all([
-          fetchAttackTimeline(),
-          fetchGeoData(),
-          fetchCountryStats(),
-        ]);
+        const [latestTimeline, latestGeoData, latestCountryStats] =
+          await Promise.all([
+            fetchAttackTimeline(),
+            fetchGeoData(),
+            fetchCountryStats(),
+          ]);
         setTimeline(latestTimeline);
         setGeoData(latestGeoData);
         setCountryStats(latestCountryStats);
@@ -133,10 +134,36 @@ export function useLiveLogs() {
       }
     };
 
+    const handleStatsUpdated = async () => {
+      const latestStats = await fetchStats();
+
+      setStats(latestStats);
+    };
+
+    const handleGeoUpdated = async () => {
+      const latestGeoData = await fetchGeoData();
+
+      setGeoData(latestGeoData);
+    };
+
+    const ferchRecentLogs = async () => {
+      try {
+        const recentLogs = await fetchRecentLogs(MAX_LOGS_IN_MEMORY);
+        setLogs(recentLogs);
+      } catch (err) {
+        console.error("Failed to refresh recent logs", err);
+      }
+    }
+
+
+    socket.on("fetch-recent-logs", ferchRecentLogs);
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("new-log", handleNewLog);
     socket.on("timeline-updated", handleTimelineUpdated);
+    socket.on("stats-updated", handleStatsUpdated);
+    socket.on("geo-data-updated", handleGeoUpdated);
+    
     console.log("socket.connected after listeners =", socket.connected);
 
     if (socket.connected) {
@@ -145,10 +172,13 @@ export function useLiveLogs() {
 
     return () => {
       setConnected(false);
+      socket.off("fetch-recent-logs", ferchRecentLogs);
       socket.off("connect", handleConnect);
       socket.off("disconnect", handleDisconnect);
       socket.off("new-log", handleNewLog);
       socket.off("timeline-updated", handleTimelineUpdated);
+      socket.off("stats-updated", handleStatsUpdated);
+      socket.off("geo-data-updated", handleGeoUpdated);
     };
   }, []);
 
@@ -167,6 +197,5 @@ export function useLiveLogs() {
     error,
     lastEvent,
     fetchFilteredLogs: fetchFilteredLogsHandler,
-    
   };
 }

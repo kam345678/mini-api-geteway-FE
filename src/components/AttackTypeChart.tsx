@@ -11,7 +11,7 @@ function ChartTooltip({ active, payload }: any) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="rounded-lg border border-border bg-surface-2 px-3 py-2 font-mono text-xs shadow-lg">
+    <div className="border border-border bg-surface-2 px-3 py-2 font-mono text-xs shadow-lg">
       <p className="text-ink">{item.payload.attackType}</p>
       <p className="text-muted">{item.value} attacks</p>
     </div>
@@ -42,7 +42,7 @@ export function AttackTypeChartBody({ stats, height = 160 }: Props) {
           width={80}
         />
         <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
-        <Bar dataKey="count" radius={[0, 6, 6, 0]} barSize={12}>
+        <Bar dataKey="count" radius={0} barSize={12}>
           {data.map((item) => (
             <Cell key={item.attackType} fill="#F0654F" />
           ))}
@@ -58,7 +58,7 @@ export default function AttackTypeChart({ stats, bare = false, height }: Props) 
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="border border-border bg-surface p-4">
       <h3 className="mb-3 font-display text-sm font-semibold text-ink">Attack แยกตามประเภท</h3>
       <AttackTypeChartBody stats={stats} height={height ?? 220} />
     </div>

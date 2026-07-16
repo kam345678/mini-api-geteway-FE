@@ -1,23 +1,25 @@
-import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
-import { divIcon } from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { GeoAttack } from '../types/log';
+import React, { useEffect } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { divIcon } from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { GeoAttack } from "../types/log";
 
 interface Props {
   data: GeoAttack[];
 }
 
+
 function createCyberMarker(totalAttacks: number, attackTypes: string[]) {
   const isCritical = attackTypes.some((type) =>
-    ['SQL Injection', 'RCE', 'Command Injection'].includes(type),
+    ["SQL Injection", "RCE", "Command Injection"].includes(type),
   );
 
   const size = Math.min(20 + totalAttacks * 2, 48);
 
   return divIcon({
-    className: '',
+    className: "",
     html: `
-      <div class="cyber-marker ${isCritical ? 'critical' : 'warning'}" style="--size:${size}px">
+      <div class="cyber-marker ${isCritical ? "critical" : "warning"}" style="--size:${size}px">
         <div class="pulse"></div>
         <div class="core"></div>
       </div>
@@ -27,34 +29,107 @@ function createCyberMarker(totalAttacks: number, attackTypes: string[]) {
   });
 }
 
+function ResizeHandler() {
+  const map = useMap();
+
+  useEffect(() => {
+    const container = map.getContainer();
+    const target = container.parentElement ?? container;
+
+    let timer: ReturnType<typeof setTimeout>;
+
+    const invalidate = () => {
+      clearTimeout(timer);
+
+      timer = setTimeout(() => {
+        // map.invalidateSize({
+        //   animate: false,
+        //   pan: false,
+        //   debounceMoveend: true,
+        // });
+
+        // map.fitBounds(
+        //   [
+        //     [-60, -180],
+        //     [60, 180],
+        //   ],
+        //   {
+        //     animate: false,
+        //     padding: [0, 0],
+        //   },
+        // );
+      }, 100);
+    };
+    const observer = new ResizeObserver(invalidate);
+
+    observer.observe(target);
+
+    invalidate();
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, [map]);
+
+  return null;
+}
+
 export default function AttackWorldMap({ data }: Props) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="flex shrink-0 items-center justify-between border-b border-border px-3 py-2">
-        <span className="font-display text-xs font-semibold text-ink">🌍 World Attack Map</span>
-        <span className="font-mono text-[10px] text-muted">{data.length} จุดที่พบ</span>
+    <div className="flex h-full w-full flex-col overflow-hidden border border-border bg-surface">
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-2 py-1">
+        <span className="font-display text-xs font-semibold text-ink">
+          🌍 World Attack Map
+        </span>
+        <span className="font-mono text-[10px] text-muted">
+          {data.length} จุดที่พบ
+        </span>
       </div>
 
-      <div className="min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 w-full overflow-hidden">
+        {/* Overlay legend: ลอยมุมซ้ายบนแบบ floating panel ใน reference */}
+        <div className="absolute left-10 top-3.5 z-[1000] max-w-[120px] border border-border/80 bg-surface/80 px-2 py-1 font-mono text-[9px] backdrop-blur-sm">
+          <p className="mb-1 text-[9px] uppercase tracking-wide text-muted">
+            Legend
+          </p>
+
+          <div className="flex items-center gap-1.5 text-ink/90">
+            <span className="h-2 w-2 rounded-full bg-block shadow-[0_0_6px_#F0654F]" />{" "}
+            Critical
+          </div>
+          <div className="mt-1 flex items-center gap-1.5 text-ink/90">
+            <span className="h-2 w-2 rounded-full bg-tag-payment shadow-[0_0_6px_#FFC163]" />{" "}
+            Warning
+          </div>
+        </div>
+
         <MapContainer
           center={[20, 0]}
           zoom={2}
-          minZoom={2}
+          minZoom={1.5}
           maxZoom={8}
           maxBounds={[
             [-85, -180],
             [85, 180],
           ]}
+          
           maxBoundsViscosity={1.0}
           worldCopyJump={false}
-          style={{ height: '100%', width: '100%' }}
+          style={{
+            height: "100%",
+            width: "100%",
+            flex: 1,
+          }}
           scrollWheelZoom={true}
+          className="h-full w-full"
         >
           <TileLayer
-            attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+            attribution="&copy; OpenStreetMap contributors &copy; CARTO"
             url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             noWrap={true}
           />
+          <ResizeHandler />
 
           {data.map((attack) => (
             <Marker
@@ -64,13 +139,27 @@ export default function AttackWorldMap({ data }: Props) {
             >
               <Popup>
                 <div className="min-w-[200px] space-y-0.5 font-mono text-xs">
-                  <div><strong>IP:</strong> {attack.ip}</div>
-                  <div><strong>Country:</strong> {attack.country}</div>
-                  <div><strong>City:</strong> {attack.city}</div>
-                  <div><strong>ISP:</strong> {attack.isp}</div>
-                  <div><strong>ASN:</strong> {attack.asn}</div>
-                  <div><strong>Attack:</strong> {attack.attackTypes.join(', ')}</div>
-                  <div><strong>Total:</strong> {attack.totalAttacks}</div>
+                  <div>
+                    <strong>IP:</strong> {attack.ip}
+                  </div>
+                  <div>
+                    <strong>Country:</strong> {attack.country}
+                  </div>
+                  <div>
+                    <strong>City:</strong> {attack.city}
+                  </div>
+                  <div>
+                    <strong>ISP:</strong> {attack.isp}
+                  </div>
+                  <div>
+                    <strong>ASN:</strong> {attack.asn}
+                  </div>
+                  <div>
+                    <strong>Attack:</strong> {attack.attackTypes.join(", ")}
+                  </div>
+                  <div>
+                    <strong>Total:</strong> {attack.totalAttacks}
+                  </div>
                 </div>
               </Popup>
             </Marker>

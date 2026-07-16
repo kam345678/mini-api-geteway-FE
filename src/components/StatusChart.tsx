@@ -30,7 +30,7 @@ export default function StatusChart({ stats, variant = 'full' }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
+    <div className="border border-border bg-surface p-3">
       <h3 className="mb-3 font-display text-sm font-semibold text-ink">Request Status</h3>
       {total === 0 ? (
         <p className="py-6 text-center font-mono text-xs text-muted">ยังไม่มีข้อมูล</p>

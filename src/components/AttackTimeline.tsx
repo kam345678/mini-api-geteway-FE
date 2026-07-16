@@ -1,73 +1,62 @@
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
 import { useMemo } from 'react';
-import { AttackTimeline as AttackTimelineItem } from '../types/log';
+import { AlertOctagon } from 'lucide-react';
+import { LogEntry } from '../types/log';
 
 interface Props {
-  data: AttackTimelineItem[];
+  logs: LogEntry[]; // เรียงจากล่าสุด -> เก่าสุด (ใช้ชุดเดียวกับ LogTable/GateStrip)
 }
 
-function ChartTooltip({ active, payload, label }: any) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-lg border border-border bg-surface-2 px-3 py-2 font-mono text-xs shadow-lg">
-      <p className="text-muted">{String(label).slice(11, 16)}</p>
-      <p className="text-block">{payload[0].value} blocked</p>
-    </div>
-  );
+const SEVERITY_BORDER: Record<string, string> = {
+  LOW: 'border-l-tag-general',
+  MEDIUM: 'border-l-tag-payment',
+  HIGH: 'border-l-[#FF9457]',
+  CRITICAL: 'border-l-block',
+};
+
+function formatTime(ts: string) {
+  try {
+    return new Date(ts).toLocaleTimeString('th-TH', { hour12: false });
+  } catch {
+    return ts;
+  }
 }
 
-export default function AttackTimeline({ data }: Props) {
-  const todayTimeline = useMemo(() => {
-    const today = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Bangkok',
-    }).format(new Date());
-
-    return data.filter((item) => item._id.startsWith(today));
-  }, [data]);
+export default function AttackTimeline({ logs }: Props) {
+  const alerts = useMemo(() => logs.filter((l) => l.isBlocked).slice(0, 30), [logs]);
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-border bg-surface p-4">
-      <div className="mb-2">
-        <h3 className="font-display text-xs font-semibold text-ink">Attack Timeline (วันนี้)</h3>
-        <p className="font-mono text-[10px] text-muted">Blocked attacks ตามเวลา (ไทย)</p>
+    <div className="flex h-full flex-col border border-border bg-surface">
+      <div className="flex shrink-0 items-center gap-1.5 border-b border-border px-3 py-2">
+        <AlertOctagon size={13} className="text-block" />
+        <h3 className="font-display text-xs font-semibold text-ink">Attack Alert Log</h3>
+        <span className="ml-auto font-mono text-[10px] text-muted">{alerts.length}</span>
       </div>
 
-      <div className="flex-1">
-        {todayTimeline.length === 0 ? (
-          <p className="flex h-full items-center justify-center font-mono text-xs text-muted">
-            ยังไม่มีข้อมูลวันนี้
+      <div className="min-h-0 flex-1 overflow-y-auto px-1 py-1">
+        {alerts.length === 0 ? (
+          <p className="flex h-full items-center justify-center font-mono text-[11px] text-muted">
+            ยังไม่มีการโจมตีที่ถูกสกัด
           </p>
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={todayTimeline} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#232C42" />
-              <XAxis
-                dataKey="_id"
-                tick={{ fill: '#8A93AC', fontSize: 10 }}
-                tickFormatter={(value) => String(value).slice(11, 16)}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis allowDecimals={false} tick={{ fill: '#8A93AC', fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip content={<ChartTooltip />} />
-              <Line
-                type="monotone"
-                dataKey="count"
-                stroke="#F0654F"
-                strokeWidth={2}
-                dot={{ r: 2, fill: '#F0654F' }}
-                activeDot={{ r: 5 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <ul className="space-y-0.5">
+            {alerts.map((log, index) => {
+              const attackLabel = log.attackType?.[0]|| 'Unknown';
+              const borderClass = SEVERITY_BORDER[log.severity ?? ''] || 'border-l-block';
+              return (
+                <li
+                  key={log._id}
+                  className={`flex items-center gap-2 border-l-2 bg-surface-2/40 px-2 py-1 font-mono text-[11px] ${borderClass} ${
+                    index === 0 ? 'animate-slide-in' : ''
+                  }`}
+                  title={log.path}
+                >
+                  <span className="shrink-0 text-muted">{formatTime(log.timestamp)}</span>
+                  <span className="shrink-0 font-semibold text-block">{attackLabel}</span>
+                  <span className="truncate text-ink/70">{log.path}</span>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </div>
